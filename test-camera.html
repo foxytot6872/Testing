@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Test - ESP32 Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .video-container {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            aspect-ratio: 16/9;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .connect-btn {
+            background: #28a745;
+            color: white;
+        }
+        .disconnect-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .test-btn {
+            background: #007bff;
+            color: white;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status.connecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🎥 Camera Connection Test</h1>
+        <p>Test your RTSP camera connection before using the main dashboard.</p>
+        
+        <div class="info">
+            <h3>📋 Your Camera Details:</h3>
+            <ul>
+                <li><strong>IP:</strong> 192.168.1.129</li>
+                <li><strong>Username:</strong> Duriandashboard</li>
+                <li><strong>Password:</strong> Durian12345</li>
+            </ul>
+        </div>
+
+        <div class="test-container">
+            <h3>🔧 Test Different RTSP Paths</h3>
+            <p>Try these common RTSP paths for your camera:</p>
+            
+            <div class="controls">
+                <button class="test-btn" onclick="testPath('/stream')">Test /stream</button>
+                <button class="test-btn" onclick="testPath('/stream1')">Test /stream1</button>
+                <button class="test-btn" onclick="testPath('/live')">Test /live</button>
+                <button class="test-btn" onclick="testPath('/Streaming/Channels/101')">Test /Streaming/Channels/101</button>
+            </div>
+        </div>
+
+        <div class="test-container">
+            <h3>📺 Video Test</h3>
+            <input type="text" id="rtspUrl" placeholder="Enter RTSP URL" 
+                   value="rtsp://Duriandashboard:Durian12345@192.168.1.129/stream1">
+            
+            <div class="controls">
+                <button class="connect-btn" onclick="connectCamera()">Connect Camera</button>
+                <button class="disconnect-btn" onclick="disconnectCamera()">Disconnect</button>
+            </div>
+            
+            <div id="status" class="status">Ready to test</div>
+            
+            <div class="video-container">
+                <video id="testVideo" controls autoplay muted>
+                    <p>Your browser doesn't support HTML5 video.</p>
+                </video>
+            </div>
+        </div>
+
+        <div class="test-container">
+            <h3>💡 Troubleshooting Tips</h3>
+            <ul>
+                <li><strong>Test with VLC first:</strong> Open VLC → Media → Open Network Stream → Enter your RTSP URL</li>
+                <li><strong>Check network:</strong> Make sure your computer can reach 192.168.1.129</li>
+                <li><strong>Try different ports:</strong> Some cameras use port 554, others use 8554</li>
+                <li><strong>Check camera settings:</strong> Ensure RTSP is enabled in camera settings</li>
+                <li><strong>Firewall:</strong> Make sure no firewall is blocking the connection</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('testVideo');
+        const status = document.getElementById('status');
+        const rtspUrlInput = document.getElementById('rtspUrl');
+        let isConnected = false;
+
+        function updateStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function testPath(path) {
+            const baseUrl = 'rtsp://Duriandashboard:Durian12345@192.168.1.129';
+            const testUrl = baseUrl + path;
+            rtspUrlInput.value = testUrl;
+            updateStatus(`Testing: ${testUrl}`, 'connecting');
+        }
+
+        function connectCamera() {
+            const rtspUrl = rtspUrlInput.value.trim();
+            if (!rtspUrl) {
+                alert('Please enter an RTSP URL');
+                return;
+            }
+
+            updateStatus('Connecting to camera...', 'connecting');
+            
+            // Try to connect to the RTSP stream
+            video.src = rtspUrl;
+            video.load();
+
+            video.addEventListener('loadeddata', () => {
+                updateStatus('✅ Camera connected successfully!', 'connected');
+                isConnected = true;
+                video.play();
+            });
+
+            video.addEventListener('error', (e) => {
+                console.error('Video error:', e);
+                updateStatus('❌ Connection failed. Check console for details.', 'error');
+                isConnected = false;
+            });
+
+            video.addEventListener('loadstart', () => {
+                updateStatus('Loading video stream...', 'connecting');
+            });
+        }
+
+        function disconnectCamera() {
+            video.src = '';
+            video.load();
+            updateStatus('Disconnected', '');
+            isConnected = false;
+        }
+
+        // Test if camera is reachable
+        function testCameraReachability() {
+            updateStatus('Testing camera reachability...', 'connecting');
+            
+            // Simple ping test (this won't work in browser, but shows the concept)
+            fetch(`http://192.168.1.129`, { mode: 'no-cors' })
+                .then(() => {
+                    updateStatus('✅ Camera is reachable', 'connected');
+                })
+                .catch(() => {
+                    updateStatus('❌ Camera not reachable. Check IP address and network.', 'error');
+                });
+        }
+
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            updateStatus('Ready to test camera connection', '');
+        });
+    </script>
+</body>
+</html>

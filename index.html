@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Farm Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-seedling"></i> ESP32 Farm Dashboard</h1>
+            <div class="status">
+                <span id="connectionStatus">Connected</span>
+                <span id="lastUpdate">--:--</span>
+            </div>
+        </header>
+
+        <main>
+            <!-- Video Streaming Section -->
+            <div class="video-section">
+                <div class="video-card">
+                    <h2><i class="fas fa-video"></i> Live Video Feed</h2>
+                    <div class="video-container">
+                        <video id="liveVideo" autoplay muted playsinline>
+                            <p>Your browser doesn't support HTML5 video.</p>
+                        </video>
+                        <div class="video-overlay">
+                            <div class="video-controls">
+                                <button id="playPauseBtn" class="control-btn">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button id="fullscreenBtn" class="control-btn">
+                                    <i class="fas fa-expand"></i>
+                                </button>
+                                <div class="video-info">
+                                    <span id="videoStatus">Connecting...</span>
+                                    <span id="videoQuality">HD</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-settings">
+                        <div class="setting-group">
+                            <label for="rtspUrl">RTSP URL:</label>
+                            <input type="text" id="rtspUrl" placeholder="rtsp://Duriandashboard:password@ip:port/path" 
+                                   value="rtsp://Duriandashboard:Durian12345@192.168.1.129:554/stream1">
+                        </div>
+                        <div class="setting-group">
+                            <button id="connectBtn" class="connect-btn">Connect Stream</button>
+                            <button id="disconnectBtn" class="disconnect-btn" disabled>Disconnect</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="zones-container">
+                <!-- Zone 1 -->
+                <div class="zone-card">
+                    <h2>Zone 1 - North Field</h2>
+                    <div class="sensors-grid">
+                        <div class="sensor-card">
+                            <div class="sensor-icon temp">🌡️</div>
+                            <div class="sensor-value" id="zone1-temp">--°C</div>
+                            <div class="sensor-label">Temperature</div>
+                        </div>
+                        <div class="sensor-card">
+                            <div class="sensor-icon humidity">💧</div>
+                            <div class="sensor-value" id="zone1-humidity">--%</div>
+                            <div class="sensor-label">Humidity</div>
+                        </div>
+                    </div>
+                    <div class="zone-status">
+                        <span class="status-indicator" id="zone1-status">Offline</span>
+                        <span class="timestamp" id="zone1-timestamp">Last update: --</span>
+                    </div>
+                </div>
+
+                <!-- Zone 2 -->
+                <div class="zone-card">
+                    <h2>Zone 2 - South Field</h2>
+                    <div class="sensors-grid">
+                        <div class="sensor-card">
+                            <div class="sensor-icon temp">🌡️</div>
+                            <div class="sensor-value" id="zone2-temp">--°C</div>
+                            <div class="sensor-label">Temperature</div>
+                        </div>
+                        <div class="sensor-card">
+                            <div class="sensor-icon humidity">💧</div>
+                            <div class="sensor-value" id="zone2-humidity">--%</div>
+                            <div class="sensor-label">Humidity</div>
+                        </div>
+                    </div>
+                    <div class="zone-status">
+                        <span class="status-indicator" id="zone2-status">Offline</span>
+                        <span class="timestamp" id="zone2-timestamp">Last update: --</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

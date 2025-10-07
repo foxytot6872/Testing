@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Video Test - No FFmpeg Required</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .video-container {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            aspect-ratio: 16/9;
+            position: relative;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .connect-btn {
+            background: #28a745;
+            color: white;
+        }
+        .disconnect-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .test-btn {
+            background: #007bff;
+            color: white;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status.connecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .solution {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Simple Video Test (No FFmpeg Required)</h1>
+        
+        <div class="info">
+            <h3>📋 Your Camera Details:</h3>
+            <ul>
+                <li><strong>IP:</strong> 192.168.1.129</li>
+                <li><strong>Username:</strong> Duriandashboard</li>
+                <li><strong>Password:</strong> Durian12345</li>
+                <li><strong>Port:</strong> 554</li>
+            </ul>
+        </div>
+
+        <div class="solution">
+            <h3>🔧 Why RTSP Doesn't Work in Browsers</h3>
+            <p><strong>Browsers cannot play RTSP streams directly.</strong> The error <code>net::ERR_UNKNOWN_URL_SCHEME</code> means your browser doesn't understand <code>rtsp://</code> URLs.</p>
+            
+            <h4>✅ Solutions:</h4>
+            <ol>
+                <li><strong>Install FFmpeg</strong> (Recommended for production)</li>
+                <li><strong>Use VLC Player</strong> to test your camera</li>
+                <li><strong>Use a different streaming protocol</strong> (HLS, WebRTC)</li>
+            </ol>
+        </div>
+
+        <div class="container">
+            <h3>📺 Test Your Camera with VLC Player</h3>
+            <p>This is the easiest way to verify your camera is working:</p>
+            
+            <div class="info">
+                <h4>VLC Test Steps:</h4>
+                <ol>
+                    <li>Open VLC Media Player</li>
+                    <li>Go to <strong>Media → Open Network Stream</strong></li>
+                    <li>Enter one of these URLs:</li>
+                    <ul>
+                        <li><code>rtsp://Duriandashboard:Durian12345@192.168.1.129:554/stream1</code></li>
+                        <li><code>rtsp://Duriandashboard:Durian12345@192.168.1.129:554/stream</code></li>
+                        <li><code>rtsp://Duriandashboard:Durian12345@192.168.1.129:554/live</code></li>
+                    </ul>
+                    <li>Click <strong>Play</strong></li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="container">
+            <h3>🌐 Browser-Compatible Test</h3>
+            <p>This will show you what happens when you try to use RTSP in a browser:</p>
+            
+            <input type="text" id="rtspUrl" placeholder="Enter RTSP URL" 
+                   value="rtsp://Duriandashboard:Durian12345@192.168.1.129:554/stream1">
+            
+            <div class="controls">
+                <button class="connect-btn" onclick="testRTSP()">Test RTSP in Browser</button>
+                <button class="disconnect-btn" onclick="clearVideo()">Clear</button>
+            </div>
+            
+            <div id="status" class="status">Ready to test</div>
+            
+            <div class="video-container">
+                <video id="testVideo" controls>
+                    <p>Your browser doesn't support HTML5 video.</p>
+                </video>
+                <div id="overlay" class="overlay" style="display: none;">
+                    <h3>❌ RTSP Not Supported</h3>
+                    <p>Browsers cannot play RTSP streams directly.</p>
+                    <p>Use VLC Player or install FFmpeg for web streaming.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <h3>💡 Next Steps</h3>
+            <div class="solution">
+                <h4>Option 1: Install FFmpeg (Recommended)</h4>
+                <ol>
+                    <li>Download from: <a href="https://www.gyan.dev/ffmpeg/builds/" target="_blank">https://www.gyan.dev/ffmpeg/builds/</a></li>
+                    <li>Extract to <code>C:\ffmpeg</code></li>
+                    <li>Add <code>C:\ffmpeg\bin</code> to your system PATH</li>
+                    <li>Restart your computer</li>
+                    <li>Restart the server: <code>npm start</code></li>
+                </ol>
+                
+                <h4>Option 2: Use VLC Player</h4>
+                <p>For now, you can use VLC Player to view your camera feed while you set up FFmpeg.</p>
+                
+                <h4>Option 3: Alternative Streaming</h4>
+                <p>Consider using HLS or WebRTC streaming protocols that are browser-compatible.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('testVideo');
+        const status = document.getElementById('status');
+        const overlay = document.getElementById('overlay');
+        const rtspUrlInput = document.getElementById('rtspUrl');
+
+        function updateStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function testRTSP() {
+            const rtspUrl = rtspUrlInput.value.trim();
+            if (!rtspUrl) {
+                alert('Please enter an RTSP URL');
+                return;
+            }
+
+            updateStatus('Testing RTSP in browser...', 'connecting');
+            overlay.style.display = 'none';
+            
+            // Try to set RTSP URL (this will fail)
+            video.src = rtspUrl;
+            video.load();
+
+            // This will trigger an error
+            video.addEventListener('error', (e) => {
+                console.error('RTSP Error (Expected):', e);
+                updateStatus('❌ RTSP not supported in browsers', 'error');
+                overlay.style.display = 'block';
+            });
+
+            video.addEventListener('loadstart', () => {
+                updateStatus('Attempting to load RTSP...', 'connecting');
+            });
+        }
+
+        function clearVideo() {
+            video.src = '';
+            video.load();
+            overlay.style.display = 'none';
+            updateStatus('Cleared', '');
+        }
+
+        // Show the expected behavior
+        window.addEventListener('load', () => {
+            updateStatus('Ready to demonstrate RTSP limitations', '');
+        });
+    </script>
+</body>
+</html>
